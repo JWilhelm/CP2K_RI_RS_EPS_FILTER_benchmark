@@ -12,6 +12,7 @@ def val(n):
         if not all(v):
             v = [re.findall(r"G0W0 (?:valence band maximum|VBM).*?(-?[\d.]+)\s*$", s, re.M), re.findall(r"G0W0 (?:conduction band minimum|CBM).*?(-?[\d.]+)\s*$", s, re.M)]
         return [float(x[-1])*1000 for x in v] if all(v) else None
+    if n.startswith("COHSEX"): return [float(re.findall(rf"static COHSEX {o} \(eV\): +(-?[\d.]+)", s)[-1])*1000 for o in ("HOMO", "LUMO")]
     e = re.findall(r"ENERGY\|.* (-?\d+\.\d+)", s) or re.findall(r"  Total energy: +(-?[\d.]+)", s)
     return [float(e[-1])*27211.386]
 sets = [("Hartree-Fock, small molecules", "hf8"), ("G₀W₀, small molecules", "gw8"), ("RPA and COHSEX, small molecules", "rpacohsex8"), ("Larger molecules and slab, Hartree-Fock and G₀W₀", "real8")]

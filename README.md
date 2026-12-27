@@ -1,8 +1,8 @@
 # EPS_FILTER in RI-RS calculations of molecules and Γ-only cells
 
-Test cases for a CP2K pull request. RI-RS evaluates the atomic orbitals ϕ_μ on grid points r_l; fit coefficients Z_lP connect the grid points with the RI basis functions P. Matrix blocks below `EPS_FILTER` (default: 1E-8) were neglected, although some of them are later multiplied by coefficients Z_lP of up to 1E8. With the pull request, the matrix products on the grid, the values ϕ_μ(r_l) and the radii of the basis functions use 1E-4 x `EPS_FILTER`.
+Test cases for a CP2K pull request. RI-RS evaluates the atomic orbitals ϕ_μ on grid points r_l; fit coefficients Z_lP connect the grid points with the RI basis functions P. Matrix blocks below `EPS_FILTER` (default: 1E-8) were neglected, although some of them are later multiplied by coefficients Z_lP of up to 1E8. With the pull request, the DBCSR matrix products, the values ϕ_μ(r_l) and the radii of the basis functions use 1E-4 x `EPS_FILTER`.
 
-Every case is calculated three times: with the current CP2K master and the default `EPS_FILTER` 1E-8, with the pull request and `EPS_FILTER` 1E-8, and with the current CP2K master and `EPS_FILTER` 1E-12. The last calculation is the reference. The tables give the absolute difference from the reference in meV: total energy for Hartree-Fock, RPA and COHSEX, the larger one of the HOMO and LUMO errors for G₀W₀ (printed with 1 meV resolution). Commit of the current CP2K master: bc52bc3cf of 26 December 2026.
+Every case is calculated three times: with the current CP2K master and the default `EPS_FILTER` 1E-8, with the pull request and `EPS_FILTER` 1E-8, and with the current CP2K master and `EPS_FILTER` 1E-12. The last calculation is the reference. The tables give the absolute difference from the reference in meV: total energy for Hartree-Fock and RPA, the larger one of the HOMO and LUMO errors for G₀W₀ and static COHSEX (printed with 1 meV resolution). Commit of the current CP2K master: bc52bc3cf of 26 December 2026.
 
 ![Errors of all test cases](errors.png)
 
@@ -15,7 +15,7 @@ The lists were fixed before the runs.
 
 "no result": CP2K has no tabulated RI-RS grid for Ag and Mo in these basis sets and stops with every version.
 
-The optimisation of the RI-RS grid amplifies rounding errors: a different `EPS_FILTER`, another executable or another number of MPI ranks can lead to a slightly different grid with the same number of points. This causes the remaining differences of 2 to 3 meV with the pull request. Check in `control_10_grid_steps/` with `MAX_ITER 10` instead of 200 steps in the section `GRID_OPTIMIZATION`: the energies with `EPS_FILTER` 1E-8 and 1E-12 then agree within 0.0001 meV for `RPA_LiH_rs7` and `RPA_H2O_rs7`, and the HOMO and LUMO of `GW_p-nitroaniline_default` and `GW_thiophene_default` are identical to all printed digits (1 meV).
+The optimisation of the RI-RS grid amplifies rounding errors: a different `EPS_FILTER`, another executable, another number of MPI ranks or another machine can lead to a slightly different grid with the same number of points (`HF_MoS2_3x3_water_default`: 8 meV between two machines with the same version of CP2K; all calculations of one case were therefore done on the same machine). This causes the remaining differences of 2 to 3 meV with the pull request. Check in `control_10_grid_steps/` with `MAX_ITER 10` instead of 200 steps in the section `GRID_OPTIMIZATION`: the energies with `EPS_FILTER` 1E-8 and 1E-12 then agree within 0.0001 meV for `RPA_LiH_rs7` and `RPA_H2O_rs7`, and the HOMO and LUMO of `GW_p-nitroaniline_default` and `GW_thiophene_default` are identical to all printed digits (1 meV).
 
 ## Run time and memory
 
@@ -268,7 +268,7 @@ One node with 192 cores, 24 MPI ranks x 8 threads, tests of https://github.com/J
 | RPA_AgH_rs7 | 0.00 | 0.00 |
 | COHSEX_AgH_rs7 | 0.00 | 0.00 |
 | RPA_AgH_rs16 | 9.79 | 0.00 |
-| COHSEX_AgH_rs16 | 0.00 | 0.00 |
+| COHSEX_AgH_rs16 | 5.00 | 0.00 |
 | RPA_BH3_rs7 | 0.00 | 0.00 |
 | RPA_BH3_rs16 | 0.25 | 0.00 |
 | RPA_C2H2_rs7 | 0.00 | 0.00 |
@@ -280,27 +280,27 @@ One node with 192 cores, 24 MPI ranks x 8 threads, tests of https://github.com/J
 | RPA_CuH_rs7 | 0.00 | 0.00 |
 | COHSEX_CuH_rs7 | 0.00 | 0.00 |
 | RPA_CuH_rs16 | 3.41 | 0.00 |
-| COHSEX_CuH_rs16 | 0.00 | 0.00 |
+| COHSEX_CuH_rs16 | 4.00 | 0.00 |
 | RPA_H2_rs7 | 6.33 | 0.00 |
-| COHSEX_H2_rs7 | 0.00 | 0.00 |
+| COHSEX_H2_rs7 | 22.00 | 0.00 |
 | RPA_H2_rs16 | 0.00 | 0.00 |
 | COHSEX_H2_rs16 | 0.00 | 0.00 |
 | RPA_H2O_rs7 | 1.97 | 1.97 |
-| COHSEX_H2O_rs7 | 0.00 | 0.00 |
+| COHSEX_H2O_rs7 | 1.00 | 1.00 |
 | RPA_H2O_rs16 | 10.94 | 0.00 |
-| COHSEX_H2O_rs16 | 0.00 | 0.00 |
+| COHSEX_H2O_rs16 | 3.00 | 0.00 |
 | RPA_H2S_rs7 | 0.00 | 0.00 |
 | COHSEX_H2S_rs7 | 0.00 | 0.00 |
 | RPA_H2S_rs16 | 70.43 | 0.00 |
-| COHSEX_H2S_rs16 | 0.00 | 0.00 |
+| COHSEX_H2S_rs16 | 37.00 | 0.00 |
 | RPA_HCl_rs7 | 0.00 | 0.00 |
 | COHSEX_HCl_rs7 | 0.00 | 0.00 |
 | RPA_HCl_rs16 | 2.39 | 0.00 |
-| COHSEX_HCl_rs16 | 0.00 | 0.00 |
+| COHSEX_HCl_rs16 | 8.00 | 0.00 |
 | RPA_HF_rs7 | 0.00 | 0.00 |
 | RPA_HF_rs16 | 6.19 | 0.00 |
 | RPA_He2_rs7 | 4.47 | 0.00 |
-| COHSEX_He2_rs7 | 0.00 | 0.00 |
+| COHSEX_He2_rs7 | 15.00 | 0.00 |
 | RPA_He2_rs16 | 0.00 | 0.00 |
 | COHSEX_He2_rs16 | 0.00 | 0.00 |
 | RPA_LiH_rs7 | 2.03 | 2.03 |
